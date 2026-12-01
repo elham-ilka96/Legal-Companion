@@ -490,6 +490,7 @@ button {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  margin-top: -20px;
 }
 
 .dashboard-greeting {
@@ -719,8 +720,39 @@ button {
   background: #ede9fe;
   border-radius: 10px;
   padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
+/* دکمه‌ی ابلاغیه: صورتی کم‌رنگ، متن قرمز نارنجی */
+.dashboard-notice-badge {
+  background: #fde8e4;
+  color: #bb4e3d;
+  border: none;
+  font-family: inherit;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+  cursor: pointer;
+  width: 50px;
+}
+.dashboard-notice-title {
+  color: #1a1a1a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.dashboard-notice-sub {
+  color: #7a7d81;
+  font-size: 0.6rem;
+  margin: 0;
+  line-height: 1.7;
+}
 .dashboard-notice-text {
   color: #5b21b6;
   font-size: 0.6rem;
@@ -764,7 +796,7 @@ button {
 
 .dashboard-note-title {
   color: #1a1a1a;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.5;
@@ -849,9 +881,9 @@ button {
 
 .note-modal-date {
   color: #9298a2;
-  font-size: 0.8rem;
+  font-size: 0.6rem;
   font-weight: 500;
-  margin: 0 0 0.5rem;
+  margin-top: -10px;
   text-align: right;
 }
 
@@ -1132,7 +1164,15 @@ button {
   color: #1e3a8a;
   font-size: 1rem;
   font-weight: 700;
-  margin: 0 0 0.5rem;
+  margin: 0;
+  text-align: left;
+}
+
+.upload-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* دکمه راست، عنوان چپ */
+  margin-bottom: 0.5rem;
 }
 
 .upload-dropzone {
@@ -1149,6 +1189,20 @@ button {
   transition: background 0.2s ease, border-color 0.2s ease;
   text-align: center;
   min-height: 180px;
+}
+
+.upload-back-button {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff;       /* داخل دایره سفید */
+  color: #1e3a8a;            /* فلش سرمه‌ای */
+  border: 2px solid #f7f2f4; /* هم‌رنگ پس‌زمینه‌ی صفحه */
 }
 
 .upload-dropzone:hover,
@@ -2111,6 +2165,19 @@ button {
   .security-footer {
     font-size: 0.8rem;
   }
+
+    .dashboard-notice-title {
+    font-size: 0.85rem;
+  }
+
+  .dashboard-notice-sub {
+    font-size: 0.75rem;
+  }
+
+  .dashboard-notice-badge {
+    font-size: 0.75rem;
+    width: 64px;
+  }
 }
 
 @media (max-width: 400px) {
@@ -2144,5 +2211,19 @@ button {
 
   .upload-file-size {
     font-size: 0.65rem;
+  }
+
+    .dashboard-notice-title {
+    font-size: 0.78rem;
+  }
+
+  .dashboard-notice-sub {
+    font-size: 0.68rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-notice-badge {
+    font-size: 0.68rem;
+    width: 58px;
   }
 }

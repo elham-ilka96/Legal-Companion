@@ -427,7 +427,7 @@ class Notice(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='notices')
     document_title = models.CharField(max_length=255, verbose_name="عنوان سند")
     story_title = models.CharField(max_length=255, blank=True, null=True, verbose_name="عنوان داستان")
-    
+    court = models.CharField(max_length=255, blank=True, null=True, verbose_name="شعبه / مرجع")
     # تاریخ و ساعت ثبت ابلاغیه
     date = models.CharField(max_length=50, blank=True, null=True, verbose_name="تاریخ ثبت")
     time = models.CharField(max_length=50, blank=True, null=True, verbose_name="ساعت ثبت")

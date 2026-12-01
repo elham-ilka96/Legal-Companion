@@ -1546,7 +1546,31 @@ def analyze_document_with_ai(request):
             except Exception as close_error:
                 print("خطا در بستن اتصال Gemini:", close_error)
 
+def _latest_document_info(story):
+    """تاریخ و شعبه‌ی آخرین سند آپلودشده‌ی یک داستان."""
+    link = (
+        DocumentCaseLink.objects
+        .filter(case__story_links__legal_story=story)
+        .select_related("document", "case")
+        .order_by("-document__created_at")
+        .first()
+    )
+    if not link:
+        return None, None
 
+    doc = link.document
+
+    # اول شعبه‌ی خود همان سند (از اطلاعات استخراج‌شده)، بعد شعبه‌ی پرونده
+    court = None
+    fact = doc.extracted_facts.filter(field_key="court", is_current=True).first()
+    if fact and fact.value_raw and fact.value_raw != "نامشخص":
+        court = fact.value_raw
+    if not court:
+        court = link.case.court_name
+    if court in ("نامشخص", ""):
+        court = None
+
+    return doc.created_at.isoformat(), court
 # =========================================================
 # داستان‌ها، پرونده‌ها و ابلاغیه‌ها
 # =========================================================
@@ -1560,9 +1584,18 @@ def legal_stories_api(request):
     user = UserProfile.objects.filter(mobile=session.mobile).first()
 
     if request.method == "GET":
-        stories = LegalStory.objects.filter(user=user).order_by('-created_at')
-        serializer = LegalStorySerializer(stories, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+      stories = list(LegalStory.objects.filter(user=user).order_by('-created_at'))
+      serialized = LegalStorySerializer(stories, many=True).data
+
+      data = []
+      for story, item in zip(stories, serialized):
+        item = dict(item)
+        last_date, last_court = _latest_document_info(story)
+        item["last_document_date"] = last_date
+        item["last_document_court"] = last_court
+        data.append(item)
+
+        return Response(data, status=status.HTTP_200_OK)
 
     if request.method == "POST":
         title = request.data.get("title")
@@ -1666,6 +1699,8 @@ def get_user_notices(request):
         "id": n.id,
         "document_title": n.document_title,
         "story_title": n.story_title or "نامشخص",
+        "court": n.court or "",
+        "created_at": n.created_at.isoformat(),
         "date": n.date or "",
         "time": n.time or "",
         "is_active": n.is_active,

@@ -36,7 +36,7 @@ function NoticesScreen({ notices = [], onClose }) {
                 
                 {/* ⬇️ اینجا تابع رو صدا زدیم ⬇️ */}
                 <p className="notice-datetime">
-                  {toPersianDigits(notice.date)} - ساعت {toPersianDigits(notice.time)}
+                  {toPersianDigits(notice.date)} - {toPersianDigits(notice.time)}
                 </p>
               </div>
 

@@ -1,13 +1,110 @@
 import React from "react";
 
+const formatTimeAgo = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return "همین الان";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes.toLocaleString("fa-IR")} دقیقه پیش`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours.toLocaleString("fa-IR")} ساعت پیش`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days.toLocaleString("fa-IR")} روز پیش`;
+  return `${Math.floor(days / 30).toLocaleString("fa-IR")} ماه پیش`;
+};
+
+const toEnglishDigits = (value) =>
+  String(value || "")
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+const jalaliToGregorian = (jy, jm, jd) => {
+  jy += 1595;
+  let days =
+    -355668 + 365 * jy + Math.floor(jy / 33) * 8 +
+    Math.floor(((jy % 33) + 3) / 4) + jd +
+    (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+  let gy = 400 * Math.floor(days / 146097);
+  days %= 146097;
+  if (days > 36524) {
+    gy += 100 * Math.floor(--days / 36524);
+    days %= 36524;
+    if (days >= 365) days++;
+  }
+  gy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  if (days > 365) {
+    gy += Math.floor((days - 1) / 365);
+    days = (days - 1) % 365;
+  }
+  let gd = days + 1;
+  const monthDays = [
+    0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28,
+    31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+  ];
+  let gm;
+  for (gm = 0; gm < 13 && gd > monthDays[gm]; gm++) gd -= monthDays[gm];
+  return [gy, gm, gd];
+};
+
+// تبدیل تاریخ و ساعت جلسه (رشته) به Date
+const parseHearingDate = (dateStr, timeStr) => {
+  const match = toEnglishDigits(dateStr).match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if (!match) return null;
+  let [, y, m, d] = match.map(Number);
+  if (y < 1700) [y, m, d] = jalaliToGregorian(y, m, d); // شمسی → میلادی
+  const t = toEnglishDigits(timeStr).match(/(\d{1,2}):(\d{2})/);
+  const hour = t ? Number(t[1]) : 23; // اگر ساعت نبود، آخر همان روز
+  const minute = t ? Number(t[2]) : 59;
+  return new Date(y, m - 1, d, hour, minute);
+};
+
+// نزدیک‌ترین ابلاغیه‌ی فعال که جلسه‌اش هنوز نیامده
+const getNearestNotice = (notices) => {
+  const now = new Date();
+  const upcoming = notices
+    .filter((n) => n.is_active)
+    .map((n) => ({ notice: n, when: parseHearingDate(n.hearing_date, n.hearing_time || n.time) }))
+    .filter((x) => x.when && x.when >= now)
+    .sort((a, b) => a.when - b.when);
+  return upcoming[0] || null;
+};
+
+const formatDaysLeft = (when) => {
+  const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((startOf(when) - startOf(new Date())) / 86400000);
+  if (days <= 0) return "امروز";
+  return `${days.toLocaleString("fa-IR")} روز مانده`;
+};
+
+const formatNoteDateTime = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = date.toLocaleDateString("fa-IR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const time = date.toLocaleTimeString("fa-IR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${day}، ساعت ${time}`;
+};
+
 function HomeScreen({ 
   firstName, 
   getCurrentPersianDate, 
   onNavigate, 
   onAddNote, 
   notes = [], 
+  notices = [],
   onNoteClick 
 }) {
+  const nearest = getNearestNotice(notices);
   return (
     <div className="home-screen">
       {/* هدر خوش‌آمدگویی */}
@@ -54,7 +151,13 @@ function HomeScreen({
 
       <div className="dashboard-attention-panel">
         {/* نزدیک‌ترین مهلت */}
-        <div className="dashboard-deadline-row">
+        <div
+          className="dashboard-deadline-row"
+          onClick={() => onNavigate("notices")}
+          role="button"
+          tabIndex={0}
+          style={{ cursor: "pointer" }}
+        >
   <div className="dashboard-deadline-icon-box">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -66,22 +169,7 @@ function HomeScreen({
   <div className="dashboard-deadline-text-col">
     <span className="dashboard-deadline-title">نزدیک‌ترین مهلت</span>
     <span className="dashboard-deadline-days">
-      {(() => {
-        // پیدا کردن نزدیک‌ترین مهلت اعتراض از لیست پرونده‌ها
-        const cases = notes.filter((n) => n.deadline); // اگر فیلد deadline در یادداشت‌ها هست
-        if (cases.length === 0) return "مهلتی ثبت نشده است";
-
-        const today = new Date();
-        const closest = cases
-          .map((n) => new Date(n.deadline))
-          .filter((d) => d > today) // فقط تاریخ‌های آینده
-          .sort((a, b) => a - b)[0];
-
-        if (!closest) return "مهلتی در آینده وجود ندارد";
-
-        const diffDays = Math.ceil((closest - today) / (1000 * 60 * 60 * 24));
-        return `${diffDays} روز مانده`;
-      })()}
+      {nearest ? formatDaysLeft(nearest.when) : "مهلتی ثبت نشده است"}
     </span>
   </div>
   <svg className="dashboard-deadline-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -90,9 +178,32 @@ function HomeScreen({
 </div>
 
         {/* ابلاغیه */}
-        <div className="dashboard-notice-box">
-          <p className="dashboard-notice-text">ابلاغیه جدید از شعبه ۱۵ تهران</p>
-        </div>
+        {nearest && (
+  <div className="dashboard-notice-box">
+    <div className="dashboard-note-header">
+      <span className="dashboard-note-time">
+        {formatTimeAgo(nearest.notice.created_at)}
+      </span>
+      <button
+        type="button"
+        className="dashboard-notice-badge"
+        onClick={() => onNavigate("notices")}
+      >
+        ابلاغیه
+      </button>
+    </div>
+
+    <p className="dashboard-notice-title">
+      ابلاغیه جدید از {nearest.notice.court || nearest.notice.branch || "مرجع قضایی"}
+    </p>
+    <p className="dashboard-notice-sub">
+      یک ابلاغیه جدید برای پرونده ({nearest.notice.story_title || nearest.notice.document_title || "نامشخص"}) ثبت شد.
+    </p>
+    <p className="dashboard-notice-sub">
+      متن کامل آن در بخش ابلاغیه‌ها در دسترس است.
+    </p>
+  </div>
+)}
 
         {/* لیست یادداشت‌ها */}
         {notes.map((note) => (
@@ -106,7 +217,7 @@ function HomeScreen({
           >
             <div className="dashboard-note-header">
               <span className="dashboard-note-time">
-                امروز، ساعت {new Date(note.created_at).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}
+                {formatNoteDateTime(note.created_at)}
               </span>
               <span className="dashboard-note-badge">یادداشت</span>
             </div>

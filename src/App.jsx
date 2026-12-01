@@ -64,6 +64,22 @@ const getCurrentPersianDate = () => {
   return `${get("weekday")}، ${get("day")} ${get("month")} ${get("year")}`;
 };
 
+const formatNoteDateTime = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = date.toLocaleDateString("fa-IR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const time = date.toLocaleTimeString("fa-IR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${day}، ساعت ${time}`;
+};
+
 // =========================
 // کامپوننت‌های کوچک
 // =========================
@@ -807,11 +823,12 @@ function App() {
   // =========================
   if (authScreen === "upload") {
     return (
-      <AppFrame progress={getProgress()} canGoBack={true} onBack={() => navigateTo("dashboard", true)} showFooter={true} dashboardTab={dashboardTab} setDashboardTab={setDashboardTab} hasActiveNotices={hasActiveNotices}>
+      <AppFrame progress={getProgress()}  showFooter={true} dashboardTab={dashboardTab} setDashboardTab={setDashboardTab} activeNoticesCount={activeNoticesCount}>
         <main className="auth-shell upload-shell">
           <UploadScreen
             authToken={authToken}
             toPersianDigits={toPersianDigits}
+            onBack={() => navigateTo("dashboard", true)}
             onUploadSuccess={(resultsArray) => {
              setUploadResults(resultsArray);
              setAuthScreen("confirm_upload"); // ⬅️ می‌ریم به صفحه جدید
@@ -827,7 +844,7 @@ function App() {
   // =========================
   if (authScreen === "confirm_upload") {
     return (
-      <AppFrame progress={0.8} onBack={() => setAuthScreen("upload")} showFooter={false}>
+      <AppFrame progress={0.8} showFooter={false}>
         <ConfirmCategorizationScreen 
           results={uploadResults} 
           onConfirm={async (finalResults) => {
@@ -864,10 +881,11 @@ function App() {
     return (
       <AppFrame
         progress={getProgress()}
-        onBack={() => {
-          if (dashboardTab === "cases" && casesGoBack) casesGoBack();
-          else if (screenHistory.length > 0) goBack();
-        }}
+        onBack={
+          dashboardTab === "home" && screenHistory.length > 0
+          ? goBack
+          : undefined
+        }
         showFooter={true}
         dashboardTab={dashboardTab}
         setDashboardTab={setDashboardTab}
@@ -879,9 +897,10 @@ function App() {
              <HomeScreen
              firstName={firstName}
              getCurrentPersianDate={getCurrentPersianDate}
+             notices={notices}
              onNavigate={(screen) => {
-             if (screen === "cases") {
-             setDashboardTab("cases");   // ⬅️ دقیقاً همون کاری که فوتر می‌کنه
+             if (screen === "cases" || screen === "notices") {
+              setDashboardTab(screen);
              return;
              }
               navigateTo(screen);           // بقیه (مثل "upload") دست‌نخورده
@@ -929,7 +948,14 @@ function App() {
                 <h2 className="note-modal-title">{editingNoteId ? "ویرایش یادداشت" : "افزودن یادداشت"}</h2>
                 <button type="button" className="note-modal-close" onClick={handleCancelNote}>×</button>
               </div>
+
+              {editingNoteId && selectedNote?.created_at && (
+                <p className="note-modal-date">
+                ثبت‌شده در {formatNoteDateTime(selectedNote.created_at)}
+                </p>
+              )}
               <label className="note-modal-label" htmlFor="note-title">موضوع</label>
+
               <input id="note-title" type="text" className="note-modal-input" value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} />
               <label className="note-modal-label" htmlFor="note-body">متن یادداشت</label>
               <textarea id="note-body" className="note-modal-textarea" value={noteBody} onChange={(e) => setNoteBody(e.target.value)} rows={5} />

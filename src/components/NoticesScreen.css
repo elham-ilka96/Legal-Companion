@@ -29,14 +29,14 @@
 .close-square-btn {
   width: 36px;
   height: 36px;
-  border-radius: 8px; /* گوشه‌های کمی گرد */
-  background-color: #ffffff;
-  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  background-color: #1e3a8a; /* سرمه‌ای */
+  border: 1px solid #1e3a8a;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #6b7280; /* طوسی */
+  color: #ffffff; /* ضربدر سفید */
   transition: all 0.2s ease;
 }
 
@@ -54,6 +54,8 @@
 
 /* کارت ابلاغیه */
 .notice-card {
+  position: relative;
+  padding-left: 32px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -76,6 +78,8 @@
   white-space: nowrap; /* جلوگیری از شکستن متن */
   margin-right: 50px;
   margin-top: 20px;
+   position: relative;
+  top: 12px;   
 }
 
 /* بخش اطلاعات (راست) */
@@ -97,7 +101,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: #2563eb; /* آبی */
-  margin: 0;
+  margin-top: -2px;
 }
 
 .notice-datetime {
@@ -111,18 +115,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px; /* فاصله بین دایره و باکس جلسه */
-  min-width: 100px; /* جلوگیری از به‌هم‌ریختگی */
+  min-width: 100px;
+  margin-top: 10px;
 }
 
-/* دایره آبی */
 .notice-active-dot {
+  position: absolute;
+  left: 14px;
+  top: 30px;          /* فاصله‌ی دایره از لبه‌ی بالای کارت؛ کمتر = بالاتر */
   width: 8px;
   height: 8px;
-  background-color: #2563eb; /* آبی */
+  background-color: #2563eb;
   border-radius: 50%;
-  margin-right: 110px;
-  
 }
 
 /* متن مهلت اعتراض پایان یافته (وقتی is_active: false است) */
@@ -139,6 +143,7 @@
   width: 130px;
   padding-top: 5px;
   margin-top: 45px;
+  
 }
 
 /* ظرف آیکون برای قرارگیری نقطه قرمز */
@@ -222,8 +227,8 @@
     align-items: flex-start;
     min-width: auto;
     position: relative; /* برای قرار دادن دایره به صورت آزاد */
-    padding-top: 12px; /* ایجاد فضا در بالا برای دایره */
-    margin-top: 0;
+    padding-top: 0px; /* ایجاد فضا در بالا برای دایره */
+    margin-bottom: 10px;
   }
 
   /* دایره آبی: بالاترین نقطه در ستون وضعیت */
@@ -238,7 +243,7 @@
   /* کادر جلسه: حذف حاشیه‌های سنگین و قرار گرفتن در خط پایین */
   .notice-hearing-box {
     margin-right: 0;
-    margin-top: 0;
+    margin-top: 30px;
     white-space: nowrap; /* جلوگیری از شکستن متن */
   }
 

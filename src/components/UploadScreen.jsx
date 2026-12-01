@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import "./CasesScreen.css";
 
 
-function UploadScreen({ authToken, toPersianDigits, onUploadSuccess }) {
+function UploadScreen({ authToken, toPersianDigits, onUploadSuccess, onBack }) {
   const [activeView, setActiveView] = useState("upload"); // upload | analysis
   const documentInputRef = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -300,7 +300,30 @@ function UploadScreen({ authToken, toPersianDigits, onUploadSuccess }) {
   // =========================
   return (
     <div className="auth-card upload-card">
-      <h2 className="upload-page-title">بارگذاری سند جدید</h2>
+      <div className="upload-top-bar">
+        <button
+          type="button"
+          className="upload-back-button"
+          onClick={onBack}
+          aria-label="بازگشت"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="9 6 15 12 9 18" />
+          </svg>
+        </button>
+        <h2 className="upload-page-title">بارگذاری سند جدید</h2>
+      </div>
+
       <div className="upload-dropzone" onClick={() => documentInputRef.current?.click()} role="button" tabIndex={0}>
         <svg className="upload-dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
         <p className="upload-dropzone-text">اسناد خود را اینجا بکشید یا انتخاب کنید</p>

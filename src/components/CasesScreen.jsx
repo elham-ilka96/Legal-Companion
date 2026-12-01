@@ -110,8 +110,8 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
             <p className="empty-text">هیچ پرونده‌ای یافت نشد.</p>
           ) : (
             filteredStories.map((story) => (
-              <div 
-                key={story.id} 
+              <div
+                key={story.id}
                 className="story-card"
                 onClick={() => handleStoryClick(story.id)}
               >
@@ -119,14 +119,17 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
                   <h3 className="story-card-title">{story.title}</h3>
                 </div>
                 <div className="story-card-details">
-                  <p className="story-card-date">آخرین تاریخ: {new Date(story.created_at).toLocaleDateString('fa-IR')}</p>
-                  <p className="story-card-branch">شعبه: {story.branch || story.court || "نامشخص"}</p>
-                </div>
-                <div className="story-card-footer">
-                  <div className="next-hearing-container">
-                    <span className="next-hearing">جلسه بعدی: تعیین نشده</span>
-                  </div>
-                </div>
+                 <p className="story-card-date">
+                 {new Date(story.last_document_date || story.created_at).toLocaleDateString('fa-IR')}
+                 {" "}
+                 {(() => {
+                const branch = story.last_document_court || story.branch || story.court;
+                if (!branch) return "";
+                return branch.startsWith("شعبه") ? branch : `شعبه ${branch}`;
+                })()}
+                </p>
+              </div>
+                
               </div>
             ))
           )}
@@ -157,8 +160,8 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
         <div className="related-cases-list">
           {selectedStory.cases && selectedStory.cases.length > 0 ? (
             selectedStory.cases.map((c) => (
-              <div 
-                key={c.id} 
+              <div
+                key={c.id}
                 className="white-card case-card-clickable case-card-outlined"
                 onClick={() => { setSelectedCase(c); setActiveScreen("case"); }}
               >
@@ -176,7 +179,7 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
           )}
         </div>
 
-                <h3 className="section-title-black">افراد مرتبط</h3>
+        <h3 className="section-title-black">افراد مرتبط</h3>
         <div className="people-tags">
           {(() => {
             // جمع‌آوری افراد از همه پرونده‌های این داستان
@@ -195,7 +198,7 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
             return uniquePeople.length > 0 ? (
               uniquePeople.map((person, idx) => (
                 <div key={idx} className="person-tag-white">
-                  {person.name} {/* ⬅️ فقط اسم، بدون پرانتز و نقش */}
+                  {person.name}
                 </div>
               ))
             ) : (
@@ -207,7 +210,7 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
     );
   }
 
-    // -----------------------------------------
+  // -----------------------------------------
   // ۳. صفحه جزئیات پرونده (Case)
   // -----------------------------------------
   if (activeScreen === "case" && selectedCase) {
@@ -220,7 +223,7 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
           <h1 className="detail-title-black">جزئیات پرونده</h1>
         </div>
 
-        {/* ⬇️ کارت خلاصه پرونده (جایگزین کارت مشخصات قبلی) ⬇️ */}
+        {/* کارت خلاصه پرونده */}
         <div className="white-card">
           <h2 className="card-title-blue">خلاصه پرونده</h2>
           <p className="summary-text">
@@ -228,14 +231,14 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
           </p>
         </div>
 
-        {/* مراحل پرونده (لیست اسناد) - دقیقاً مثل قبل */}
+        {/* مراحل پرونده (لیست اسناد) */}
         <h3 className="section-title-black">مراحل پرونده</h3>
         <div className="documents-timeline-list">
           {selectedCase.documents && selectedCase.documents.length > 0 ? (
             selectedCase.documents.map((doc, index) => (
               <div key={doc.id} className="timeline-item">
-                
-                {/* ستون تایم‌لاین سمت راست (دایره و خط) */}
+
+                {/* دایره و خط سمت راست (داخل باکس سفید) */}
                 <div className="timeline-graphic">
                   <div className="timeline-dot"></div>
                   {index !== selectedCase.documents.length - 1 && (
@@ -243,38 +246,19 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
                   )}
                 </div>
 
-                {/* کارت سند */}
-                <div 
-                  className="white-card doc-step-card"
+                {/* متن‌ها و فلش (سمت چپ باکس) */}
+                <div
+                  className="doc-step-card"
                   onClick={() => {
                     setSelectedDocument(doc);
                     setActiveScreen("document");
                   }}
                 >
-                  {/* متن‌ها سمت راست */}
                   <div className="doc-step-content">
                     <h4 className="doc-step-title">{doc.filename}</h4>
                     <p className="doc-step-date">
                       تاریخ: {new Date(doc.date).toLocaleDateString('fa-IR')}
                     </p>
-                  </div>
-                  
-                  {/* فلش آبی سمت چپ */}
-                  <div className="doc-step-arrow-wrapper">
-                    <svg 
-                      className="doc-step-arrow" 
-                      xmlns="http://www.w3.org/2000/svg" 
-                      width="18" height="18" 
-                      viewBox="0 0 24 24" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="2.5" 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="15 18 9 12 15 6" />
-                    </svg>
                   </div>
                 </div>
               </div>
@@ -287,18 +271,12 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
     );
   }
 
-      
-
   // -----------------------------------------
-  // ۴. صفحه جزئیات سند (Document) - اصلاح شده
+  // ۴. صفحه جزئیات سند (Document)
   // -----------------------------------------
   if (activeScreen === "document" && selectedDocument) {
-    // استخراج نوع سند از فکت‌ها (اگر وجود نداشت، پیش‌فرض می‌گذاریم)
-    const docType = selectedDocument.facts?.case_type || selectedDocument.facts?.document_type || "سند";
-    
-    // آدرس پیش‌فرض برای نمایش فایل (باید در بک‌اند یک Route برای دانلود/proxy فایل سند داشته باشیم)
-    // اگر Paperless داره، معمولاً از طریق API خودش با آیدی نمایش داده میشه
     const documentPreviewUrl = `http://127.0.0.1:8001/api/paperless/document/${selectedDocument.paperless_id}/preview/?token=${authToken}`;
+    const issuingAuthority = selectedDocument.facts?.court || selectedCase?.court;
 
     return (
       <div className="document-detail-page">
@@ -312,58 +290,75 @@ function CasesScreen({ authToken, initialStoryId, onStoryOpened }) {
             </svg>
           </button>
         </div>
-        
-        {/* زیرعنوان: نوع سند و تاریخ */}
+
+        {/* تاریخ سند */}
         <div className="doc-meta-row">
-          <span className="doc-type">نوع سند: {docType}</span>
-          <span className="doc-date-text"> {new Date(selectedDocument.date).toLocaleDateString('fa-IR')}</span>
+          <span className="doc-date-text">تاریخ سند: {new Date(selectedDocument.date).toLocaleDateString('fa-IR')}</span>
         </div>
-        
-        {/* نمایش اطلاعات استخراج‌شده (فکت‌ها) */}
-        {selectedDocument.facts && Object.keys(selectedDocument.facts).length > 0 && (
-          <div className="white-card" style={{ marginBottom: "16px" }}>
-            <h3 className="section-title-black-small" style={{ marginTop: 0 }}>اطلاعات کلیدی</h3>
-            <div className="facts-grid">
-              {selectedDocument.facts.judgment_number && (
-                <div className="fact-row">
-                  <span className="fact-label">شماره دادنامه:</span>
-                  <span className="fact-value" dir="ltr">{selectedDocument.facts.judgment_number}</span>
-                </div>
-              )}
-              {selectedDocument.facts.case_number && (
-                <div className="fact-row">
-                  <span className="fact-label">شماره پرونده:</span>
-                  <span className="fact-value" dir="ltr">{selectedDocument.facts.case_number}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
-        <h3 className="section-title-black-small">خلاصه هوشمند</h3>
+        {/* خلاصه به زبان ساده (بالای اطلاعات کلیدی) */}
         <div className="ai-summary-box">
-          <p>{selectedDocument.summary || "خلاصه‌ای ثبت نشده است."}</p>
-        </div>
+  <div className="ai-summary-header">
+    <svg
+      className="ai-summary-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" />
+      <path d="M19 2v5m-2.5-2.5h5" />
+      <circle cx="5" cy="18" r="1.5" />
+    </svg>
+    <h3 className="ai-summary-title">خلاصه هوشمند</h3>
+  </div>
+  <p>{selectedDocument.summary || "خلاصه‌ای ثبت نشده است."}</p>
+</div>
 
-        <h3 className="section-title-black-small" style={{ marginTop: "0px" }}>اصل سند</h3>
-        
-        
-        {/* نمایش اصل سند به شکل باکس خط‌چین */}
+        {/* اطلاعات استخراج‌شده (فکت‌ها) */}
+        <h3 className="section-title-black-small" style={{ marginTop: 0 }}>اطلاعات استخراج شده </h3>
+        {(selectedDocument.facts?.case_number || issuingAuthority) && (
+  <div className="white-card" style={{ marginBottom: "16px" }}>
+    
+    <div className="facts-grid">
+      {selectedDocument.facts?.case_number && (
+        <div className="fact-row">
+          <span className="fact-label">شماره پرونده</span>
+          <span className="fact-value" dir="ltr">{selectedDocument.facts.case_number}</span>
+        </div>
+      )}
+      {issuingAuthority && (
+        <div className="fact-row">
+          <span className="fact-label">مرجع صادرکننده</span>
+          <span className="fact-value">{issuingAuthority}</span>
+        </div>
+      )}
+    </div>
+  </div>
+)}
+
+        <h3 className="section-title-black-small" style={{ marginTop: "0px" }}>تصویر سند اصلی </h3>
+
+        {/* اصل سند به شکل باکس خط‌چین */}
         {selectedDocument.paperless_id ? (
-          <a 
-            href={documentPreviewUrl} 
-            target="_blank" 
+          <a
+            href={documentPreviewUrl}
+            target="_blank"
             rel="noreferrer"
             className="document-scan-box"
           >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              width="56" height="56" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="#9ca3af" 
-              strokeWidth="1.5" 
-              strokeLinecap="round" 
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="56" height="56"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#9ca3af"
+              strokeWidth="1.5"
+              strokeLinecap="round"
               strokeLinejoin="round"
             >
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
