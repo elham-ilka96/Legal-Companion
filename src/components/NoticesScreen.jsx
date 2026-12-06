@@ -1,14 +1,13 @@
 import React from "react";
 import "./NoticesScreen.css";
 
-// تابعی برای تبدیل اعداد انگلیسی به فارسی
 const toPersianDigits = (str) => {
   if (!str) return "";
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
   return str.toString().replace(/\d/g, (d) => persianDigits[parseInt(d)]);
 };
 
-function NoticesScreen({ notices = [], onClose }) {
+function NoticesScreen({ notices = [], onClose, onNoticeClick }) {   // ⬅️ onNoticeClick اینجا
   return (
     <div className="notices-page">
       <div className="notices-header">
@@ -29,12 +28,17 @@ function NoticesScreen({ notices = [], onClose }) {
           </p>
         ) : (
           notices.map((notice) => (
-            <div key={notice.id} className="notice-card">
+            <div
+              key={notice.id}
+              className="notice-card clickable"
+              onClick={() => onNoticeClick?.(notice)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === "Enter") onNoticeClick?.(notice); }}
+            >
               <div className="notice-info">
                 <h3 className="notice-doc-title">{notice.document_title}</h3>
                 <p className="notice-story-title">{notice.story_title}</p>
-                
-                {/* ⬇️ اینجا تابع رو صدا زدیم ⬇️ */}
                 <p className="notice-datetime">
                   {toPersianDigits(notice.date)} - {toPersianDigits(notice.time)}
                 </p>
@@ -45,7 +49,6 @@ function NoticesScreen({ notices = [], onClose }) {
                   <>
                     <div className="notice-active-dot"></div>
                     <div className="notice-hearing-box">
-                      {/* ⬇️ اینجا هم تابع رو صدا زدیم ⬇️ */}
                       {toPersianDigits(notice.hearing_date)}، {toPersianDigits(notice.hearing_time || notice.time)}
                     </div>
                   </>

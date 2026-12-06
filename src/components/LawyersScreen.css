@@ -1,0 +1,188 @@
+/* ===== صفحه وکلا ===== */
+.lawyers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 8px;
+}
+
+.lawyers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lawyers-title {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e3a6c;
+}
+
+/* دکمه افزودن گرد و آبی */
+.lawyers-add-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #4c6ef5, #2f5bdb);
+  box-shadow: 0 6px 16px rgba(47, 91, 219, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.lawyers-add-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 8px 20px rgba(47, 91, 219, 0.45);
+}
+.lawyers-add-btn:active {
+  transform: scale(0.96);
+}
+
+/* لیست */
+.lawyers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* کارت وکیل */
+.lawyer-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e8eef9;
+  border-radius: 16px;
+  padding: 12px 12px 12px 16px;
+  box-shadow: 0 2px 8px rgba(30, 58, 108, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.lawyer-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(30, 58, 108, 0.09);
+}
+
+.lawyer-call-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+
+/* آواتار با حرف اول اسم */
+.lawyer-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #2f5bdb;
+  background: linear-gradient(135deg, #e7efff, #c9d8ff);
+}
+
+.lawyer-info {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  padding-right: 20px;
+}
+
+.lawyer-name {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1e3a6c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lawyer-phone {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6b7793;
+  letter-spacing: 0.03em;
+}
+
+/* آیکن تماس سبز */
+.lawyer-call-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+}
+
+/* دکمه ویرایش کوچک */
+.lawyer-edit-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: #f1f5fb;
+  color: #6b7793;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.lawyer-edit-btn:hover {
+  background: #e7efff;
+  color: #2f5bdb;
+}
+
+/* حالت خالی */
+.lawyers-empty {
+  text-align: center;
+  padding: 44px 22px;
+  border: 2px dashed #dfe7f4;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #7b8aa5;
+}
+.lawyers-empty svg {
+  color: #c7d2e5;
+  margin-bottom: 14px;
+}
+.lawyers-empty p {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.lawyers-empty-add {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #fff;
+  background: linear-gradient(135deg, #4c6ef5, #2f5bdb);
+  box-shadow: 0 6px 16px rgba(47, 91, 219, 0.3);
+  transition: transform 0.15s ease;
+}
+.lawyers-empty-add:hover {
+  transform: translateY(-1px);
+}

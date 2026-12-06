@@ -1,5 +1,53 @@
 import React, { useState, useEffect } from "react";
 
+// دکمه بستن مربعی — هم‌خانواده با close-square-btn ابلاغیه‌ها
+function CloseButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="بستن"
+      title="بستن"
+      style={{
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        border: "1px solid #e5eaf0",
+        background: "#f9fafb",
+        color: "#6b7280",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        padding: 0,
+        transition: "background 0.15s ease, color 0.15s ease",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = "#eef2f9";
+        e.currentTarget.style.color = "#2563eb";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = "#f9fafb";
+        e.currentTarget.style.color = "#6b7280";
+      }}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  );
+}
+
 function AccountScreen({ 
   firstName, 
   lastName, 
@@ -83,7 +131,7 @@ function AccountScreen({
       <div className="account-page">
         <div className="account-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 className="account-title">تنظیمات برنامه</h2>
-          <button onClick={() => setIsSettingsOpen(false)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.85rem" }}>بازگشت</button>
+          <CloseButton onClick={() => setIsSettingsOpen(false)} />
         </div>
         
         <div className="account-list" style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -142,39 +190,44 @@ function AccountScreen({
   // -----------------------------------------
   
   if (isEditing) {
-    return (
-      <div className="account-page">
-        <div className="account-header"><h2 className="account-title">ویرایش اطلاعات</h2></div>
-        <div className="account-profile-card" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px", marginTop: "16px", backgroundColor: "#fff", border: "1px solid #e5eaf0" }}>
-          <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>نام</label>
-          <input type="text" value={editFirstName} onChange={(e) => setEditFirstName(e.target.value)} className="edit-input" />
-          <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>نام خانوادگی</label>
-          <input type="text" value={editLastName} onChange={(e) => setEditLastName(e.target.value)} className="edit-input" />
-          <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>کد ملی</label>
-          <input type="text" value={editNationalId} onChange={(e) => setEditNationalId(e.target.value)} dir="ltr" className="edit-input" />
-          <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>جنسیت</label>
-          <select value={editGender} onChange={(e) => setEditGender(e.target.value)} className="edit-input">
-            <option value="">انتخاب کنید</option>
-            <option value="male">مرد</option>
-            <option value="female">زن</option>
-          </select>
-          <div style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
-            <button onClick={handleSave} disabled={loading} style={{ flex: 1, padding: "12px", backgroundColor: "#2563eb", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
-              {loading ? "در حال ذخیره..." : "ثبت تغییرات"}
-            </button>
-            <button onClick={() => setIsEditing(false)} style={{ flex: 1, padding: "12px", backgroundColor: "#f3f4f6", color: "#333", border: "none", borderRadius: "8px", cursor: "pointer" }}>انصراف</button>
-          </div>
+  return (
+    <div className="account-page">
+      <div
+        className="account-header"
+        style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+      >
+        <h2 className="account-title">ویرایش اطلاعات</h2>
+        <CloseButton onClick={() => setIsEditing(false)} />
+      </div>
+      <div className="account-profile-card" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px", marginTop: "16px", backgroundColor: "#fff", border: "1px solid #e5eaf0" }}>
+        <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>نام</label>
+        <input type="text" value={editFirstName} onChange={(e) => setEditFirstName(e.target.value)} className="edit-input" />
+        <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>نام خانوادگی</label>
+        <input type="text" value={editLastName} onChange={(e) => setEditLastName(e.target.value)} className="edit-input" />
+        <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>کد ملی</label>
+        <input type="text" value={editNationalId} onChange={(e) => setEditNationalId(e.target.value)} dir="ltr" className="edit-input" />
+        <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>جنسیت</label>
+        <select value={editGender} onChange={(e) => setEditGender(e.target.value)} className="edit-input">
+          <option value="">انتخاب کنید</option>
+          <option value="male">مرد</option>
+          <option value="female">زن</option>
+        </select>
+        <div style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+          <button onClick={handleSave} disabled={loading} style={{ flex: 1, padding: "12px", backgroundColor: "#2563eb", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
+            {loading ? "در حال ذخیره..." : "ثبت تغییرات"}
+          </button>
+          <button onClick={() => setIsEditing(false)} style={{ flex: 1, padding: "12px", backgroundColor: "#f3f4f6", color: "#333", border: "none", borderRadius: "8px", cursor: "pointer" }}>انصراف</button>
         </div>
       </div>
-    );
-  }
-
+    </div>
+  );
+}
   if (isContactOpen) {
     return (
       <div className="account-page">
         <div className="account-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 className="account-title">راه‌های ارتباطی</h2>
-          <button onClick={() => setIsContactOpen(false)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.85rem" }}>بازگشت</button>
+          <CloseButton onClick={() => setIsContactOpen(false)} />
         </div>
         <div className="account-list" style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="account-item" style={{ display: "flex", justifyContent: "space-between", padding: "16px", backgroundColor: "#fff", borderRadius: "12px", border: "1px solid #e5eaf0" }}>
@@ -195,7 +248,7 @@ function AccountScreen({
       <div className="account-page">
         <div className="account-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 className="account-title">تغییر رمز عبور</h2>
-          <button onClick={() => setIsPasswordOpen(false)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.85rem" }}>بازگشت</button>
+          <CloseButton onClick={() => setIsPasswordOpen(false)} />
         </div>
         <div className="account-profile-card" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px", marginTop: "16px", backgroundColor: "#fff", border: "1px solid #e5eaf0" }}>
           <label style={{ fontSize: "0.8rem", color: "#6b7280" }}>رمز عبور فعلی</label>
@@ -218,7 +271,7 @@ function AccountScreen({
       <div className="account-page">
         <div className="account-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 className="account-title">مدیریت ورود و امنیت</h2>
-          <button onClick={() => setIsSecurityOpen(false)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.85rem" }}>بازگشت</button>
+          <CloseButton onClick={() => setIsSecurityOpen(false)} />
         </div>
         <div className="account-list" style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ padding: "16px", backgroundColor: "#fff", borderRadius: "12px", border: "1px solid #e5eaf0" }}>

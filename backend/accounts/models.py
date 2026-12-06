@@ -425,20 +425,31 @@ class AuditLog(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)    
 class Notice(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='notices')
+
+    # ⬇️ این دو خط رو اضافه کن
+    document = models.ForeignKey(
+        Document,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='notices',
+        verbose_name="سند مرتبط",
+    )
+    legal_story = models.ForeignKey(
+        LegalStory,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='notices',
+        verbose_name="پرونده (داستان) مرتبط",
+    )
+
     document_title = models.CharField(max_length=255, verbose_name="عنوان سند")
     story_title = models.CharField(max_length=255, blank=True, null=True, verbose_name="عنوان داستان")
     court = models.CharField(max_length=255, blank=True, null=True, verbose_name="شعبه / مرجع")
-    # تاریخ و ساعت ثبت ابلاغیه
     date = models.CharField(max_length=50, blank=True, null=True, verbose_name="تاریخ ثبت")
     time = models.CharField(max_length=50, blank=True, null=True, verbose_name="ساعت ثبت")
-    
-    # وضعیت فعال بودن (مهلت اعتراض)
     is_active = models.BooleanField(default=True, verbose_name="فعال است")
-    
-    # اطلاعات جلسه
     hearing_date = models.CharField(max_length=100, blank=True, null=True, verbose_name="تاریخ جلسه")
     hearing_time = models.CharField(max_length=100, blank=True, null=True, verbose_name="ساعت جلسه")
-    
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

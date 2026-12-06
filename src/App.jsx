@@ -6,6 +6,7 @@ import CasesScreen from "./components/CasesScreen";
 import NoticesScreen from "./components/NoticesScreen";
 import AccountScreen from "./components/AccountScreen";
 import UploadScreen from "./components/UploadScreen";
+import LawyersScreen from "./components/LawyersScreen";
 
 import userRoundKey from "./assets/user-round-key.svg";
 
@@ -156,7 +157,10 @@ function App() {
   const [hasActiveNotices, setHasActiveNotices] = useState(true); 
   const [casesGoBack, setCasesGoBack] = useState(null);
   const [pendingStoryId, setPendingStoryId] = useState(null);
+  const [pendingDocumentId, setPendingDocumentId] = useState(null); 
   const [uploadResults, setUploadResults] = useState([]);
+  const [pendingDocumentTitle, setPendingDocumentTitle] = useState(null);
+  const [pendingStoryTitle, setPendingStoryTitle] = useState(null);
 
   const registerGoBack = useCallback((fn) => {
     setCasesGoBack(() => fn);
@@ -203,7 +207,15 @@ function App() {
     setAuthScreen(screen);
   };
 
-    
+  const handleStoryOpened = useCallback(() => {
+  setPendingStoryId(null);
+  setPendingStoryTitle(null);
+}, []);
+
+const handleDocumentOpened = useCallback(() => {
+  setPendingDocumentId(null);
+  setPendingDocumentTitle(null);
+}, []);  
 
   //  تابعی برای گرفتن ابلاغیه‌ها از بک‌اند
   const fetchNotices = async () => {
@@ -333,6 +345,7 @@ function App() {
     const handleLogout = () => {
     // ۱. پاک کردن تمام اطلاعات ذخیره شده در مرورگر
     window.sessionStorage.clear();
+    window.localStorage.removeItem("savedLawyers");
     
     // ۲. خالی کردن استیت‌ها
     setAuthToken("");
@@ -893,51 +906,82 @@ function App() {
       >
         <main className="auth-shell">
           <section className="auth-card dashboard-card">
-            {dashboardTab === "home" && (
-             <HomeScreen
-             firstName={firstName}
-             getCurrentPersianDate={getCurrentPersianDate}
-             notices={notices}
-             onNavigate={(screen) => {
-             if (screen === "cases" || screen === "notices") {
-              setDashboardTab(screen);
-             return;
-             }
-              navigateTo(screen);           // بقیه (مثل "upload") دست‌نخورده
-            }}
-           onAddNote={() => { setEditingNoteId(null); setNoteTitle(""); setNoteBody(""); setIsNoteModalOpen(true); }}
-           notes={notes}
-           onNoteClick={handleNoteClick}
-           />
-          )}
+  {dashboardTab === "home" && (
+    <HomeScreen
+      firstName={firstName}
+      getCurrentPersianDate={getCurrentPersianDate}
+      notices={notices}
+      onNavigate={(screen) => {
+        if (
+          screen === "cases" ||
+          screen === "notices" ||
+          screen === "lawyers"
+        ) {
+          setDashboardTab(screen);
+          return;
+        }
+        navigateTo(screen);
+      }}
+      onAddNote={() => {
+        setEditingNoteId(null);
+        setNoteTitle("");
+        setNoteBody("");
+        setIsNoteModalOpen(true);
+      }}
+      notes={notes}
+      onNoteClick={handleNoteClick}
+    />
+  )}
 
-            {dashboardTab === "cases" && (
-              <CasesScreen
-                authToken={authToken}
-                toPersianDigits={toPersianDigits}
-                registerGoBack={registerGoBack}
-                initialStoryId={pendingStoryId}
-                onStoryOpened={() => setPendingStoryId(null)}
-              />
-            )}
+  {dashboardTab === "cases" && (
+    <CasesScreen
+      authToken={authToken}
+      toPersianDigits={toPersianDigits}
+      registerGoBack={registerGoBack}
+      initialStoryTitle={pendingStoryTitle}
+      initialStoryId={pendingStoryId}
+      initialDocumentId={pendingDocumentId}
+      initialDocumentTitle={pendingDocumentTitle}
+      onStoryOpened={handleStoryOpened}
+      onDocumentOpened={handleDocumentOpened}
+    />
+  )}
 
-            {dashboardTab === "notices" && (
-              <NoticesScreen
-                notices={notices}
-                onClose={() => setDashboardTab("home")} />
-            )}
-            {dashboardTab === "account" && (
-             <AccountScreen 
-              firstName={firstName} 
-              lastName={lastName} 
-              mobile={mobile} 
-              patient={patient} 
-              onUpdateProfile={handleUpdateProfile} 
-              onChangePassword={handleChangePassword}
-              onLogout={handleLogout}
-             />
-            )}
-          </section>
+  {dashboardTab === "notices" && (
+    <NoticesScreen
+      notices={notices}
+      onClose={() => setDashboardTab("home")}
+      onNoticeClick={(notice) => {
+        console.log("اطلاعات کامل ابلاغیه:", JSON.stringify(notice, null, 2));
+        setPendingStoryId(notice.story_id || null);
+        setPendingStoryTitle(notice.story_title || null);
+        setPendingDocumentId(notice.document_id || null);
+        setPendingDocumentTitle(notice.document_title || null);
+        setDashboardTab("cases");
+      }}
+    />
+  )}
+
+  {dashboardTab === "lawyers" && (
+    <LawyersScreen
+      toPersianDigits={toPersianDigits}
+      mobile={mobile}
+      onClose={() => setDashboardTab("home")}
+    />
+  )}
+
+  {dashboardTab === "account" && (
+    <AccountScreen
+      firstName={firstName}
+      lastName={lastName}
+      mobile={mobile}
+      patient={patient}
+      onUpdateProfile={handleUpdateProfile}
+      onChangePassword={handleChangePassword}
+      onLogout={handleLogout}
+    />
+  )}
+</section>
         </main>
 
         {/* مودال یادداشت */}

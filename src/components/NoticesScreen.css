@@ -262,3 +262,12 @@
     left: -4px;
   }
 }
+.notice-card.clickable {
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notice-card.clickable:hover {
+  background-color: #e6f0ff;
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+}
